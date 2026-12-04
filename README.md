@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B-00599C?style=for-the-badge" alt="C / C++">
   <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License">
 </p>
 
 <p align="center"><b>Firmware outlives the person who wrote it.</b><br>
@@ -189,3 +190,8 @@ easy-embedded-code/
 
 Ideas, fixes and new templates are welcome. Open an issue or a pull request and describe the
 problem it solves for the person who has to maintain the code.
+
+## License
+
+[MIT](LICENSE): free to use, change and share, including in commercial products. Keep the
+licence notice in copies of the skill.
