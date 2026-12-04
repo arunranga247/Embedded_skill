@@ -1,12 +1,12 @@
 ---
 name: easy-embedded-code
-description: Write, change, review or explain embedded firmware (C / C++ for STM32, ESP32, Arduino, AVR, PIC, RP2040, FreeRTOS or bare-metal) so it is simple, explained with drawings (block diagrams, pin maps, state machines, flowcharts in plain text), and easy to maintain by technicians and beginners, not only experts. Also makes the project easy for Claude to find its way around later (project map, settings in one file, searchable markers). Use this skill whenever the user asks for microcontroller / firmware / embedded / IoT device / sensor / relay / Modbus / RS-485 / GPIO / PLC-like logic code, wants code "easy to understand", "easy to maintain", "simple", "for non-technical people", wants diagrams or documentation for firmware, hands over an existing firmware project to clean up, explain or document, reports a firmware or device problem to find and fix (resets, wrong readings, no Modbus reply, works on bench but not on site), or wants a firmware project arranged on git / GitHub (.gitignore, versions, releases, commit messages, keeping passwords out), even if they do not say "skill" or "readable".
+description: Write, change, review or explain embedded firmware (C / C++ for STM32, ESP32, Arduino, AVR, PIC, RP2040, FreeRTOS or bare-metal) so it is simple, explained with drawings (block diagrams, pin maps, state machines, flowcharts in plain text), and easy to maintain by technicians and beginners, not only experts. Also makes the project easy for the next developer or AI assistant to find their way around later (project map, settings in one file, searchable markers). Use this skill whenever the user asks for microcontroller / firmware / embedded / IoT device / sensor / relay / Modbus / RS-485 / GPIO / PLC-like logic code, wants code "easy to understand", "easy to maintain", "simple", "for non-technical people", wants diagrams or documentation for firmware, hands over an existing firmware project to clean up, explain or document, reports a firmware or device problem to find and fix (resets, wrong readings, no Modbus reply, works on bench but not on site), or wants a firmware project arranged on git / GitHub (.gitignore, versions, releases, commit messages, keeping passwords out), even if they do not say "skill" or "readable".
 ---
 
 # Easy Embedded Code
 
 Firmware usually outlives the person who wrote it. The next person to open it is often a
-technician, a junior engineer, or Claude in a new session with no memory of the last one.
+technician, a junior engineer, or an AI assistant in a new session with no memory of the last one.
 This skill makes code that those people can read like a story, change safely in one place,
 and fix with the help of drawings, without needing to be an expert.
 
@@ -15,7 +15,7 @@ The goal, in order of importance:
 1. **Safe and correct.** Simple code is easier to make correct; never trade safety for simplicity.
 2. **Easy to read.** A beginner should understand what each file and function does from its name and comment.
 3. **Easy to change.** Every value a person may want to change lives in one settings file, with units and safe ranges.
-4. **Easy to find.** A project map and consistent markers let a person (or Claude) jump to the right place in seconds.
+4. **Easy to find.** A project map and consistent markers let a person (or an AI assistant) jump to the right place in seconds.
 5. **Explained with pictures.** A drawing next to the code shows the wiring, the flow and the states.
 6. **Easy to fix.** Problems are found with evidence and fixed at the cause, and the fix leaves a guard behind.
 7. **Tidy on git.** Anyone can clone, build, see which version is in the field, and read why each change was made.
@@ -84,7 +84,7 @@ one file per thing):
 ```
 project/
 ├── README.md            What it does, block diagram, how to build and flash
-├── PROJECT_MAP.md       Every file in one line + "where to change what"  (for people AND Claude)
+├── PROJECT_MAP.md       Every file in one line + "where to change what"  (for people AND AI assistants)
 ├── HOW_TO_CHANGE.md     Step-by-step recipes for common changes
 ├── CHANGELOG.md         What changed, when, why (plain words)
 ├── .gitignore           Keeps build files and secrets out of git (see references/git.md)
@@ -216,7 +216,7 @@ _Static_assert(PUMP_MAIN_START_TIMEOUT_MS >= 5000U && PUMP_MAIN_START_TIMEOUT_MS
 - Keep code identifiers in English. If the user wants comments or docs in another language
   (for example Hindi), add them in the docs and the file headers, keep code names in English.
 
-### Searchable markers (for people and Claude)
+### Searchable markers (for people and AI assistants)
 
 Use these exact tags so `grep` / search finds every place of a kind:
 
@@ -282,6 +282,16 @@ truly needed (a few microseconds for hardware), comment `WHY:`.
   `[PUMP] Main pump started after 8.2 s (limit 15 s) - PASS`.
 - Check the return value of every call that can fail; on failure, log it and go to a safe state.
 
+### The code belongs to the user's team
+
+Write everything as the user's own engineering work. Do not mention the assistant's own name, its maker, "AI",
+or any tool name in code, comments, file headers, documents, README, changelog,
+commit messages or pull requests: no "generated by" notes and no AI `Co-Authored-By` lines.
+Use the user's company or project name, or no author at all, unless the user asks otherwise.
+
+Why: the next reader needs to know about the device, not about the tool that helped write it,
+and the deliverable must be ready to hand to a customer, auditor or tender as the team's work.
+
 ### Safe by default
 
 - At power-up and after any error, outputs go to the safe state (relays off / valves closed /
@@ -292,7 +302,7 @@ truly needed (a few microseconds for hardware), comment `WHY:`.
 
 ---
 
-## PROJECT_MAP.md (the most useful file for Claude and new people)
+## PROJECT_MAP.md (the most useful file for new people and AI assistants)
 
 Keep it short and always current. When you change the project, update it in the same step.
 
@@ -365,4 +375,5 @@ Before handing over, check each item and fix what fails:
 - [ ] `.gitignore` and `.gitattributes` exist; no build files or real secrets would be committed.
 - [ ] For a bug fix: cause proven with evidence, smallest fix, guard added, `CHANGELOG.md` "Fixed" entry.
 - [ ] The expert review checklist (`references/expert-rules.md` section 15) passes for the parts used (ISR, RTOS, comms, storage...).
+- [ ] No assistant, AI or tool names in code, comments, docs or commit messages.
 - [ ] The reply to the user includes: summary, drawing, "what you can change", assumptions, test steps.

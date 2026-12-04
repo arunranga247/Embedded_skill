@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Easy Embedded Code - a Claude skill for firmware anyone can read, change and fix" width="100%">
+  <img src="assets/banner.svg" alt="Easy Embedded Code - an agent skill for firmware anyone can read, change and fix" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Claude-Skill-d97757?style=for-the-badge" alt="Claude Skill">
+  <img src="https://img.shields.io/badge/Agent-Skill-d97757?style=for-the-badge" alt="Agent Skill">
   <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B-00599C?style=for-the-badge" alt="C / C++">
   <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
 </p>
 
 <p align="center"><b>Firmware outlives the person who wrote it.</b><br>
-This skill makes Claude write embedded code that a technician, a beginner, or Claude in a fresh
-session can read like a story, change safely in one place, and fix with the help of drawings.</p>
+This skill makes AI-assisted embedded code that a technician, a beginner, or a new developer
+can read like a story, change safely in one place, and fix with the help of drawings.</p>
 
 ---
 
@@ -43,7 +43,7 @@ flowchart LR
     E --> F[6. Checklist +<br>plain explanation]
 ```
 
-1. **Understand the hardware.** Claude writes down what the device does in plain words, a pin map, and a block diagram.
+1. **Understand the hardware.** The skill writes down what the device does in plain words, a pin map, and a block diagram.
 2. **Draw before coding.** State machines, flowcharts and timing as plain-text drawings, which work inside code comments, in Git, and in any editor.
 3. **Standard layout.** Settings, pins, one file per real thing (`pump.c`, `pressure_sensor.c`), chip-specific code kept separate.
 4. **Readable code.** Small flat functions, no clever tricks, non-blocking timers, safe state on power-up and on error.
@@ -54,7 +54,7 @@ flowchart LR
 
 The skill works on its own and carries what experienced firmware engineers do, explained simply:
 
-| Area | Examples of what Claude applies |
+| Area | Examples of what the skill applies |
 |---|---|
 | Architecture | Small layout for small projects; `app / module / interface / bsp / platform` layers for products; one-way dependencies |
 | C rules | Fixed-size types, `static` / `const` / `volatile` used correctly, checked return values, one error enum, no `malloc`, bounded loops |
@@ -68,7 +68,7 @@ The skill works on its own and carries what experienced firmware engineers do, e
 
 ## Finding and solving problems
 
-When something "does not work", Claude does not guess. It follows a 7-step method:
+When something "does not work", the skill does not guess. It follows a 7-step method:
 describe -> collect evidence -> reproduce -> split hardware/software -> list causes -> test one
 at a time -> fix the cause and leave a guard. It then reports **Problem, Cause, Fix, Checked,
 Prevent**, and adds the symptom to a `troubleshooting.md` table so a technician can solve it
@@ -81,7 +81,7 @@ Keil / IAR / MPLAB, `.gitattributes`, `secrets.example.h` instead of real passwo
 `FIRMWARE_VERSION` matching the git tag, plain commit messages (`fix: debounce fire input`),
 releases with binaries and checksums, and a pull-request checklist.
 
-## The project layout Claude creates
+## The project layout the skill creates
 
 ```
 project/
@@ -119,33 +119,32 @@ Search for one tag and find every place of that kind, in any editor:
 
 ## Installation
 
-### Claude Code (all your projects)
+The skill uses the standard `SKILL.md` folder format for AI coding agents. Copy the
+`easy-embedded-code` folder into the skills folder your tool reads. The commands below use
+`~/.agents/skills` as the example; change the folder if your tool's documentation names another.
 
 **Windows (PowerShell)**
 
 ```powershell
 git clone https://github.com/arunranga247/Embedded_skill.git
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
-Copy-Item -Recurse Embedded_skill\easy-embedded-code "$env:USERPROFILE\.claude\skills\"
+$skills = "$env:USERPROFILE\.agents\skills"     # change if your tool uses another folder
+New-Item -ItemType Directory -Force $skills | Out-Null
+Copy-Item -Recurse Embedded_skill\easy-embedded-code $skills
 ```
 
 **macOS / Linux**
 
 ```bash
 git clone https://github.com/arunranga247/Embedded_skill.git
-mkdir -p ~/.claude/skills
-cp -r Embedded_skill/easy-embedded-code ~/.claude/skills/
+SKILLS=~/.agents/skills                          # change if your tool uses another folder
+mkdir -p "$SKILLS"
+cp -r Embedded_skill/easy-embedded-code "$SKILLS/"
 ```
 
-### Claude Code (one project only)
+**One project only:** copy the folder into the project's own skills folder instead.
 
-Copy the `easy-embedded-code` folder into `.claude/skills/` inside your project.
-
-### Claude.ai
-
-Zip the `easy-embedded-code` folder (the folder itself at the top of the zip) and upload it in
-the **Skills** section of Claude.ai settings.
-
+**Web apps that accept skill uploads:** zip the `easy-embedded-code` folder (the folder itself
+at the top of the zip) and upload it in the app's skills settings.
 ## Try it
 
 The skill turns on by itself for firmware work. Some prompts to try:
