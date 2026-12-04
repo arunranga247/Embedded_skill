@@ -1,6 +1,6 @@
 ---
 name: easy-embedded-code
-description: Write, change, review or explain embedded firmware (C / C++ for STM32, ESP32, Arduino, AVR, PIC, RP2040, FreeRTOS or bare-metal) so it is simple, explained with drawings (block diagrams, pin maps, state machines, flowcharts in plain text), and easy to maintain by technicians and beginners, not only experts. Also makes the project easy for Claude to find its way around later (project map, settings in one file, searchable markers). Use this skill whenever the user asks for microcontroller / firmware / embedded / IoT device / sensor / relay / Modbus / RS-485 / GPIO / PLC-like logic code, wants code "easy to understand", "easy to maintain", "simple", "for non-technical people", wants diagrams or documentation for firmware, or hands over an existing firmware project to clean up, explain or document, even if they do not say "skill" or "readable".
+description: Write, change, review or explain embedded firmware (C / C++ for STM32, ESP32, Arduino, AVR, PIC, RP2040, FreeRTOS or bare-metal) so it is simple, explained with drawings (block diagrams, pin maps, state machines, flowcharts in plain text), and easy to maintain by technicians and beginners, not only experts. Also makes the project easy for Claude to find its way around later (project map, settings in one file, searchable markers). Use this skill whenever the user asks for microcontroller / firmware / embedded / IoT device / sensor / relay / Modbus / RS-485 / GPIO / PLC-like logic code, wants code "easy to understand", "easy to maintain", "simple", "for non-technical people", wants diagrams or documentation for firmware, hands over an existing firmware project to clean up, explain or document, reports a firmware or device problem to find and fix (resets, wrong readings, no Modbus reply, works on bench but not on site), or wants a firmware project arranged on git / GitHub (.gitignore, versions, releases, commit messages, keeping passwords out), even if they do not say "skill" or "readable".
 ---
 
 # Easy Embedded Code
@@ -17,18 +17,41 @@ The goal, in order of importance:
 3. **Easy to change.** Every value a person may want to change lives in one settings file, with units and safe ranges.
 4. **Easy to find.** A project map and consistent markers let a person (or Claude) jump to the right place in seconds.
 5. **Explained with pictures.** A drawing next to the code shows the wiring, the flow and the states.
+6. **Easy to fix.** Problems are found with evidence and fixed at the cause, and the fix leaves a guard behind.
+7. **Tidy on git.** Anyone can clone, build, see which version is in the field, and read why each change was made.
 
-If other embedded skills are present (for example embedded-cstyle, embedded-architecture,
-embedded-rtos-design, embedded-isr-design, embedded-documentation), follow them too. This skill
-adds the "easy to understand and maintain" layer. If two rules conflict, choose the safer one,
+This skill is complete on its own: `references/expert-rules.md` holds the practice of
+experienced embedded developers (architecture layers, C rules, interrupts, RTOS, timing,
+hardware interfacing, field reliability, protocols, memory, low power, OTA and security,
+testing, production, review). If separate embedded skills are also installed (for example
+embedded-cstyle, embedded-architecture, embedded-rtos-design, embedded-isr-design,
+embedded-documentation), they agree with it. If two rules conflict, choose the safer one,
 then the simpler one.
+
+## Which reference to read
+
+| Task | Read |
+|---|---|
+| New project, new module, choosing folder layout | `references/templates.md`, `references/expert-rules.md` section 1 |
+| Writing C code of any kind | `references/expert-rules.md` section 2 |
+| Interrupt handlers, DMA, ring buffers | `references/expert-rules.md` section 3 |
+| FreeRTOS / CMSIS-RTOS / Zephyr tasks | `references/expert-rules.md` section 4 |
+| Sensors, relays, RS-485, I2C, power | `references/expert-rules.md` section 6 |
+| Anything that will run in the field | `references/expert-rules.md` sections 7, 8, 11 |
+| Drawings | `references/diagrams.md` |
+| Bug, reset, wrong reading, "does not work" | `references/debugging.md` |
+| Git, GitHub, versions, releases, secrets | `references/git.md` |
+| Reviewing someone's firmware | `references/expert-rules.md` section 15 |
+
+Read only what the task needs; each file has a contents list at the top.
 
 ---
 
 ## Workflow
 
 Follow these steps for new projects. For a small change in an existing project, do steps 1, 4,
-5 (only the parts touched) and 6.
+5 (only the parts touched), 6 and 7. For a bug or "it does not work", use the problem-solving
+section below first.
 
 ### Step 1: Understand the hardware and the job
 
@@ -64,13 +87,18 @@ project/
 ├── PROJECT_MAP.md       Every file in one line + "where to change what"  (for people AND Claude)
 ├── HOW_TO_CHANGE.md     Step-by-step recipes for common changes
 ├── CHANGELOG.md         What changed, when, why (plain words)
+├── .gitignore           Keeps build files and secrets out of git (see references/git.md)
+├── .gitattributes       Stops line-ending noise; marks binary files
 ├── docs/
 │   ├── pin_map.md       Pin table + wiring drawing
 │   ├── states.md        State machine drawings
-│   └── error_codes.md   Every error: code, meaning, what to check
+│   ├── error_codes.md   Every error: code, meaning, what to check
+│   └── troubleshooting.md  Symptom -> what to check, for technicians
 ├── config/
 │   ├── settings.h       ALL changeable values: units, safe range, default
-│   └── pins.h           ALL pin numbers in one place
+│   ├── pins.h           ALL pin numbers in one place
+│   ├── version.h        FIRMWARE_VERSION, printed at boot, matches the git tag
+│   └── secrets.example.h  Fake WiFi/keys/phone numbers; real secrets.h is not committed
 └── src/
     ├── main.c           Short. Reads like a story: setup, then loop of named steps
     ├── <thing>.c/.h     One file per real thing: pump.c, pressure_sensor.c, modem.c, leds.c
@@ -79,6 +107,10 @@ project/
 
 Why: a person looking for "the pump" opens `pump.c`; a person changing a limit opens
 `settings.h`; a person changing wiring opens `pins.h`. Nobody has to search the whole project.
+
+For bigger projects (several boards or MCUs, an RTOS, a team, unit tests), use the layered
+layout in `references/expert-rules.md` section 1 (app / module / interface / bsp / platform).
+Keep the same human files (settings, pins, PROJECT_MAP, drawings) on top of it.
 
 ### Step 4: Write the code with the readability rules
 
@@ -102,6 +134,40 @@ Run the checklist at the end of this file. Then reply to the user with:
 3. "What you can change" list: setting name, file, what it does.
 4. Anything assumed or still unknown.
 5. How to test it on the real hardware, step by step.
+
+### Step 7: Arrange it for git
+
+Make the project ready for git so anyone can clone and build it. Details and templates are in
+`references/git.md`; read it when creating a project, preparing it for GitHub, or cleaning up a
+repository.
+
+- Add `.gitignore` (build outputs, IDE files, `secrets.h`) and `.gitattributes`.
+- Put real passwords, keys and phone numbers in `secrets.h` (not committed) and commit
+  `secrets.example.h` with fake values. Once a secret is pushed it stays in history.
+- Keep one `FIRMWARE_VERSION` in `config/version.h`, print it at boot, and match it to a git tag
+  for releases. Binaries go to Releases, not into the code history.
+- Suggest a commit message in the form `type: what (why)`, one change per commit.
+
+Commit, push, tag or create branches only when the user asks; preparing the files is always fine.
+
+---
+
+## Finding and solving problems
+
+When the user reports a bug or "it does not work", do not start by changing code. Follow the
+7-step method in `references/debugging.md` (read it now): describe the problem in one sentence,
+collect evidence (log, error code, LED, firmware version, what changed), reproduce it, split
+hardware from software, list likely causes with how to prove each, test one at a time, then fix
+the cause with the smallest change and leave a guard (check, log or error code) behind.
+
+Why: in embedded work the same symptom (a reset, a wrong reading) has many possible causes,
+some electrical. Guessing wastes days and can hide a real fault, like a pump that starts too
+slowly being "fixed" by a longer timeout.
+
+Report the result as: Problem, Cause (with evidence), Fix, How it was checked, What prevents it
+next time, and anything still unproven. If the cause is not proven, say so and give the next
+test. Add the symptom to `docs/troubleshooting.md` so a technician can solve it next time
+without an engineer.
 
 ---
 
@@ -178,6 +244,18 @@ Divide long files into sections with the same marker so they are easy to jump to
   expressions, no bit-twiddling in logic. If bit operations are needed (registers), wrap them in
   a named function in `hal/`: `relay_set(RELAY_PUMP, true)` instead of `PORTB |= (1<<3)`.
 - No dynamic memory (`malloc`) in firmware. Fixed arrays with a named size.
+
+### C basics every expert uses
+
+- Fixed-size types (`uint8_t`, `int32_t`, `uint32_t`) and `bool`, because `int` changes size between chips.
+- `static` for everything private to a file, `const` for everything that never changes,
+  `volatile` only for data shared with interrupts, DMA or hardware registers.
+- Check pointers for `NULL` and check every return value; one project-wide `error_t` enum.
+- Every loop has a limit or a timeout; no recursion; every `switch` has a safe `default:`.
+- Logic code never calls the chip's HAL directly; it calls a named function in `hal/` (or an
+  interface, in bigger projects). This keeps the logic readable, testable on a PC and portable.
+- Interrupt handlers only capture the event (store a byte, set a flag) and return; the work happens
+  in the main loop or a task. Details: `references/expert-rules.md` sections 3 and 4.
 
 ### Behaviour as a drawn state machine
 
@@ -282,5 +360,9 @@ Before handing over, check each item and fix what fails:
 - [ ] No long blocking delays; timers are wrap-around safe.
 - [ ] Every error has a code, a log message, and a row in `docs/error_codes.md`.
 - [ ] Safe state on power-up and on error; `DANGER:` marks safety-critical code.
-- [ ] `PROJECT_MAP.md`, `HOW_TO_CHANGE.md`, `README.md`, `CHANGELOG.md` are created or updated.
+- [ ] `PROJECT_MAP.md`, `HOW_TO_CHANGE.md`, `README.md`, `CHANGELOG.md`, `docs/troubleshooting.md` are created or updated.
+- [ ] Firmware version and reset reason are logged at boot.
+- [ ] `.gitignore` and `.gitattributes` exist; no build files or real secrets would be committed.
+- [ ] For a bug fix: cause proven with evidence, smallest fix, guard added, `CHANGELOG.md` "Fixed" entry.
+- [ ] The expert review checklist (`references/expert-rules.md` section 15) passes for the parts used (ISR, RTOS, comms, storage...).
 - [ ] The reply to the user includes: summary, drawing, "what you can change", assumptions, test steps.

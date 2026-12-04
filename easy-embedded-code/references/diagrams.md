@@ -150,13 +150,15 @@ If `‾` does not show correctly in the user's editor, use `-` for high and `_` 
 ```
   MCU RS-485 A/B
      |
+    [120 ohm]  <- terminator at this end of the cable
+     |
      +---- Address 1: Water tank level  (9600 8N1)
      |
      +---- Address 2: Diesel level rod  (9600 8N1)
      |
      +---- Address 3: 8-input module    (9600 8N1)
      |
-    [120 ohm]  <- terminator at the far end only
+    [120 ohm]  <- terminator at the far end (only the two ends, not every device)
 ```
 
 ## 8. Optional Mermaid (Markdown docs only)

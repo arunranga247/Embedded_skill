@@ -28,6 +28,9 @@ Most firmware is written by one expert and maintained by everyone else. The usua
 | `x = (p*10)>>3; // calc` | **Names with units** (`pressure_bar_x10`, `timeout_ms`) and comments that explain **why** |
 | A fault in the field is a mystery | Every error has a **code, a plain log line, an LED blink pattern** and a row in `error_codes.md` |
 | A new developer (or AI) gets lost | **`PROJECT_MAP.md`** and searchable tags let anyone find the right file in seconds |
+| "It resets randomly on site" | A **7-step problem-solving method** and a table of common embedded faults: find the cause with evidence, fix it, leave a guard |
+| Repo full of build files, passwords, "final_v2" | **Git rules**: `.gitignore` for every IDE, secrets kept out, one version number, clear commit messages, releases |
+| Code that only an expert can review | **Expert rules built in**: architecture layers, C rules, interrupts, RTOS, hardware, reliability, OTA, testing |
 
 ## How it works
 
@@ -46,6 +49,37 @@ flowchart LR
 4. **Readable code.** Small flat functions, no clever tricks, non-blocking timers, safe state on power-up and on error.
 5. **Human documents.** `README.md`, `PROJECT_MAP.md`, `HOW_TO_CHANGE.md`, `error_codes.md`, `CHANGELOG.md`.
 6. **Check and explain.** A final checklist, then a plain summary with the drawing, a "what you can change" list, assumptions, and test steps.
+
+## Expert knowledge built in
+
+The skill works on its own and carries what experienced firmware engineers do, explained simply:
+
+| Area | Examples of what Claude applies |
+|---|---|
+| Architecture | Small layout for small projects; `app / module / interface / bsp / platform` layers for products; one-way dependencies |
+| C rules | Fixed-size types, `static` / `const` / `volatile` used correctly, checked return values, one error enum, no `malloc`, bounded loops |
+| Interrupts | Fast in, fast out; ring buffers; `FromISR` APIs; priorities by importance; safe shared data |
+| RTOS | One task one job, drift-free loops, one owner per peripheral, timeouts on every wait, health monitor, task table |
+| Hardware | Pull-ups, debounce, opto-isolation, 4-20 mA broken-wire detection, relay drivers, RS-485 termination |
+| Field reliability | Watchdog, reset reason, safe state, settings with CRC and two copies, flash wear, retries with limits |
+| Communication | Framing, CRC, timeouts, byte order, Modbus timing, MQTTS with offline buffering |
+| OTA & security | A/B slots with rollback, signed images, no secrets in code, locked debug port |
+| Testing & release | PC unit tests, fault tests, soak tests, factory test mode, release checklist |
+
+## Finding and solving problems
+
+When something "does not work", Claude does not guess. It follows a 7-step method:
+describe -> collect evidence -> reproduce -> split hardware/software -> list causes -> test one
+at a time -> fix the cause and leave a guard. It then reports **Problem, Cause, Fix, Checked,
+Prevent**, and adds the symptom to a `troubleshooting.md` table so a technician can solve it
+next time. Includes `git bisect` steps to find which change broke it.
+
+## Tidy on git
+
+Every project comes ready for GitHub: `.gitignore` for PlatformIO / STM32CubeIDE / ESP-IDF /
+Keil / IAR / MPLAB, `.gitattributes`, `secrets.example.h` instead of real passwords, one
+`FIRMWARE_VERSION` matching the git tag, plain commit messages (`fix: debounce fire input`),
+releases with binaries and checksums, and a pull-request checklist.
 
 ## The project layout Claude creates
 
@@ -122,13 +156,17 @@ The skill turns on by itself for firmware work. Some prompts to try:
 
 > Draw the state machine for this pump controller and add it to the docs.
 
+> My ESP32 board resets every few hours on site but works fine on my desk. Help me find why.
+
+> Put my STM32CubeIDE project on GitHub properly. There is a WiFi password in main.c.
+
 You can also ask for it by name: *"Use the easy-embedded-code skill."*
 
 ## Works well with
 
-The skill adds a "simple to read and maintain" layer on top of other embedded skills, such as
-coding-style, architecture, RTOS and interrupt-design skills. When two rules conflict, it picks
-the **safer** one first, then the **simpler** one.
+The skill is complete on its own, and it also works alongside other embedded skills (coding
+style, architecture, RTOS, interrupt design). When two rules conflict, it picks the **safer**
+one first, then the **simpler** one.
 
 ## What's in this repository
 
@@ -138,8 +176,14 @@ easy-embedded-code/
 └── references/
     ├── templates.md          File header, settings.h, pins.h, module, state machine,
     │                         timer, error codes, main.c, README, HOW_TO_CHANGE, CHANGELOG
-    └── diagrams.md           Plain-text drawing guide: block, wiring, state machine,
-                              flowchart, timing, RS-485 / I2C bus, optional Mermaid
+    ├── diagrams.md           Plain-text drawing guide: block, wiring, state machine,
+    │                         flowchart, timing, RS-485 / I2C bus, optional Mermaid
+    ├── expert-rules.md       Architecture, C, ISR, RTOS, hardware, reliability, protocols,
+    │                         memory, low power, OTA/security, testing, production, review
+    ├── debugging.md          7-step problem solving, common faults table, git bisect,
+    │                         fix report, troubleshooting template
+    └── git.md                .gitignore / .gitattributes, secrets, versions, releases,
+                              commit messages, branches, pull request checklist
 ```
 
 ## Contributing
