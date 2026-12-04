@@ -1,0 +1,148 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Easy Embedded Code - a Claude skill for firmware anyone can read, change and fix" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Claude-Skill-d97757?style=for-the-badge" alt="Claude Skill">
+  <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B-00599C?style=for-the-badge" alt="C / C++">
+  <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
+  <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
+</p>
+
+<p align="center"><b>Firmware outlives the person who wrote it.</b><br>
+This skill makes Claude write embedded code that a technician, a beginner, or Claude in a fresh
+session can read like a story, change safely in one place, and fix with the help of drawings.</p>
+
+---
+
+## Why this skill?
+
+Most firmware is written by one expert and maintained by everyone else. The usual problems:
+
+| Problem in the field | What this skill does about it |
+|---|---|
+| "Where do I change the pump timeout?" | Every changeable value lives in **one `settings.h`**, marked `CHANGE HERE:` with its **unit and safe range** |
+| A typo sends a wrong value to the device | **Build-time checks** (`static_assert`) stop the build with a plain message |
+| Nobody knows which wire goes to which pin | **One `pins.h`** plus a **pin map table** and **wiring drawing** |
+| The logic is a maze of `if`s and flags | Behaviour is a **drawn state machine**: the drawing sits right above the `switch` that implements it |
+| `x = (p*10)>>3; // calc` | **Names with units** (`pressure_bar_x10`, `timeout_ms`) and comments that explain **why** |
+| A fault in the field is a mystery | Every error has a **code, a plain log line, an LED blink pattern** and a row in `error_codes.md` |
+| A new developer (or AI) gets lost | **`PROJECT_MAP.md`** and searchable tags let anyone find the right file in seconds |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[1. Understand<br>the hardware] --> B[2. Draw first<br>block, pins, states]
+    B --> C[3. Standard<br>project layout]
+    C --> D[4. Write simple<br>readable code]
+    D --> E[5. Human docs<br>map, how-to, errors]
+    E --> F[6. Checklist +<br>plain explanation]
+```
+
+1. **Understand the hardware.** Claude writes down what the device does in plain words, a pin map, and a block diagram.
+2. **Draw before coding.** State machines, flowcharts and timing as plain-text drawings, which work inside code comments, in Git, and in any editor.
+3. **Standard layout.** Settings, pins, one file per real thing (`pump.c`, `pressure_sensor.c`), chip-specific code kept separate.
+4. **Readable code.** Small flat functions, no clever tricks, non-blocking timers, safe state on power-up and on error.
+5. **Human documents.** `README.md`, `PROJECT_MAP.md`, `HOW_TO_CHANGE.md`, `error_codes.md`, `CHANGELOG.md`.
+6. **Check and explain.** A final checklist, then a plain summary with the drawing, a "what you can change" list, assumptions, and test steps.
+
+## The project layout Claude creates
+
+```
+project/
+├── README.md            What it does, block diagram, how to build and flash
+├── PROJECT_MAP.md       Every file in one line + "where to change what"
+├── HOW_TO_CHANGE.md     Step-by-step recipes for common changes
+├── CHANGELOG.md         What changed, when, why (plain words)
+├── docs/
+│   ├── pin_map.md       Pin table + wiring drawing
+│   ├── states.md        State machine drawings
+│   └── error_codes.md   Every error: code, meaning, what to check
+├── config/
+│   ├── settings.h       ALL changeable values: units, safe range, default
+│   └── pins.h           ALL pin numbers in one place
+└── src/
+    ├── main.c           Short. Reads like a story
+    ├── <thing>.c/.h     One file per real thing
+    └── hal/             Chip-specific code only
+```
+
+Small Arduino sketches get a lighter version of the same idea.
+
+## Searchable markers
+
+Search for one tag and find every place of that kind, in any editor:
+
+| Tag | Meaning |
+|---|---|
+| `CHANGE HERE:` | A value people are expected to change |
+| `DANGER:` | Safety-critical: explains the risk before you touch it |
+| `HARDWARE:` | Depends on wiring or chip |
+| `ASSUMPTION:` | Guessed value; confirm on site |
+| `TODO:` | Not finished, and what is missing |
+| `WHY:` | Reason for a non-obvious decision |
+
+## Installation
+
+### Claude Code (all your projects)
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/arunranga247/Embedded_skill.git
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse Embedded_skill\easy-embedded-code "$env:USERPROFILE\.claude\skills\"
+```
+
+**macOS / Linux**
+
+```bash
+git clone https://github.com/arunranga247/Embedded_skill.git
+mkdir -p ~/.claude/skills
+cp -r Embedded_skill/easy-embedded-code ~/.claude/skills/
+```
+
+### Claude Code (one project only)
+
+Copy the `easy-embedded-code` folder into `.claude/skills/` inside your project.
+
+### Claude.ai
+
+Zip the `easy-embedded-code` folder (the folder itself at the top of the zip) and upload it in
+the **Skills** section of Claude.ai settings.
+
+## Try it
+
+The skill turns on by itself for firmware work. Some prompts to try:
+
+> Write ESP32 code that reads a 4-20 mA pressure sensor and a fire alarm dry contact, and blinks an error code on the LED. My technician must be able to change the limits.
+
+> Here is my STM32 relay controller code. Clean it up and explain it to my team, who are not programmers.
+
+> Draw the state machine for this pump controller and add it to the docs.
+
+You can also ask for it by name: *"Use the easy-embedded-code skill."*
+
+## Works well with
+
+The skill adds a "simple to read and maintain" layer on top of other embedded skills, such as
+coding-style, architecture, RTOS and interrupt-design skills. When two rules conflict, it picks
+the **safer** one first, then the **simpler** one.
+
+## What's in this repository
+
+```
+easy-embedded-code/
+├── SKILL.md                  The workflow, readability rules and final checklist
+└── references/
+    ├── templates.md          File header, settings.h, pins.h, module, state machine,
+    │                         timer, error codes, main.c, README, HOW_TO_CHANGE, CHANGELOG
+    └── diagrams.md           Plain-text drawing guide: block, wiring, state machine,
+                              flowchart, timing, RS-485 / I2C bus, optional Mermaid
+```
+
+## Contributing
+
+Ideas, fixes and new templates are welcome. Open an issue or a pull request and describe the
+problem it solves for the person who has to maintain the code.

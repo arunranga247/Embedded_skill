@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f3a"/>
+      <stop offset="1" stop-color="#123d6b"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0 L0 0 0 24" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="18" fill="url(#grid)"/>
+
+  <!-- PCB traces -->
+  <g stroke="#3ddc97" stroke-opacity="0.35" stroke-width="3" fill="none">
+    <path d="M0 70 H120 L150 100 H260"/>
+    <path d="M0 230 H90 L130 190 H250"/>
+    <path d="M1200 60 H1080 L1050 90 H960"/>
+    <path d="M1200 240 H1100 L1060 200 H970"/>
+  </g>
+  <g fill="#3ddc97" fill-opacity="0.6">
+    <circle cx="260" cy="100" r="6"/><circle cx="250" cy="190" r="6"/>
+    <circle cx="960" cy="90" r="6"/><circle cx="970" cy="200" r="6"/>
+  </g>
+
+  <!-- Chip icon -->
+  <g transform="translate(110,95)">
+    <g stroke="#9fb6d4" stroke-width="5" stroke-linecap="round">
+      <path d="M22 -12 V0 M44 -12 V0 M66 -12 V0 M88 -12 V0"/>
+      <path d="M22 110 V122 M44 110 V122 M66 110 V122 M88 110 V122"/>
+    </g>
+    <rect x="0" y="0" width="110" height="110" rx="14" fill="#17324f" stroke="#9fb6d4" stroke-width="3"/>
+    <text x="55" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#3ddc97">{ }</text>
+    <text x="55" y="80" text-anchor="middle" font-size="15" fill="#e8f0fa">EASY</text>
+  </g>
+
+  <text x="270" y="135" font-size="56" font-weight="800" fill="#ffffff">Easy Embedded Code</text>
+  <text x="272" y="178" font-size="24" fill="#c9d8ea">A Claude skill for firmware anyone can read, change and fix</text>
+
+  <g font-size="17" font-weight="600">
+    <rect x="272" y="205" width="150" height="34" rx="17" fill="#3ddc97" fill-opacity="0.15" stroke="#3ddc97"/>
+    <text x="347" y="228" text-anchor="middle" fill="#3ddc97">Draw first</text>
+    <rect x="436" y="205" width="190" height="34" rx="17" fill="#5ab0ff" fill-opacity="0.15" stroke="#5ab0ff"/>
+    <text x="531" y="228" text-anchor="middle" fill="#5ab0ff">Settings in one file</text>
+    <rect x="640" y="205" width="170" height="34" rx="17" fill="#ffc857" fill-opacity="0.15" stroke="#ffc857"/>
+    <text x="725" y="228" text-anchor="middle" fill="#ffc857">Plain English</text>
+    <rect x="824" y="205" width="140" height="34" rx="17" fill="#ff7a7a" fill-opacity="0.15" stroke="#ff7a7a"/>
+    <text x="894" y="228" text-anchor="middle" fill="#ff7a7a">Safe first</text>
+  </g>
+</svg>
