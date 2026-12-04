@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, schematics and PCBs anyone can read, change and fix" width="100%">
+  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, testing, schematics and PCBs anyone can read, change and fix" width="100%">
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Agent-Skills-d97757?style=for-the-badge" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B%20%2F%20MicroPython-00599C?style=for-the-badge" alt="C / C++ / MicroPython">
   <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
+  <img src="https://img.shields.io/badge/Testing-Unity%20%7C%20pytest%20%7C%20HIL-2ea44f?style=for-the-badge" alt="Testing: Unity, pytest, HIL">
   <img src="https://img.shields.io/badge/Schematic-IEC%2060617%20%7C%20IEEE%20315-e0679b?style=for-the-badge" alt="Schematic: IEC 60617, IEEE 315">
   <img src="https://img.shields.io/badge/PCB-KiCad%20%7C%20IPC%20%7C%20Gerber%20X2-8a5cf6?style=for-the-badge" alt="PCB: KiCad, IPC standards, Gerber X2">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
@@ -13,21 +14,22 @@
 </p>
 
 <p align="center"><b>Firmware and boards outlive the people who made them.</b><br>
-These skills make AI-assisted embedded code, schematics and circuit boards that a technician, a beginner,
+These skills make AI-assisted embedded code, tests, schematics and circuit boards that a technician, a beginner,
 or a new developer can read like a story, change safely, and fix with the help of drawings.</p>
 
 ---
 
-## Three skills
+## Four skills
 
 | Skill | Use it for |
 |---|---|
 | [**easy-embedded-code**](easy-embedded-code/SKILL.md) | Firmware in C, C++, Arduino and MicroPython: simple readable code, drawings, settings in one file, problem solving, git |
+| [**easy-firmware-testing**](easy-firmware-testing/SKILL.md) | Firmware tests to ISO/IEC/IEEE 29119 and safety standards: unit tests on the PC, tests on the board and hardware-in-the-loop, fault and soak tests, coverage, CI, traceability and reports |
 | [**easy-schematic-design**](easy-schematic-design/SKILL.md) | Schematics to IEC / IEEE standards: standard symbols, designators and values, a calculation for every value, worst-case and derating checks, ERC and review |
 | [**easy-pcb-design**](easy-pcb-design/SKILL.md) | Circuit boards: schematic and layout to IPC / IEC standards, verified library parts, standard manufacturing files, review checklists and first power-up |
 
 Install any of them. Each works on its own; together they cover the whole device, from the
-schematic to the board to the code that runs on it.
+schematic to the board to the code that runs on it, and the tests that prove it works.
 
 ---
 
@@ -211,6 +213,39 @@ python scripts/check_fab_outputs.py board_fab.zip    # missing layers, drill fil
 
 ---
 
+## Firmware testing skill
+
+**A device that works on the desk can still fail on site.** A sensor wire breaks, the supply
+dips, the network drops for a day, a timer wraps after 49 days. `easy-firmware-testing` finds
+these before a customer does, and keeps fixed bugs fixed.
+
+```mermaid
+flowchart LR
+    A[1. Testable code<br>+ requirement IDs] --> B[2. Static checks<br>warnings, MISRA]
+    B --> C[3. Unit tests<br>on the PC]
+    C --> D[4. Board + HIL<br>tests]
+    D --> E[5. Fault, power<br>and soak tests]
+    E --> F[6. Coverage, CI,<br>traceability, report]
+```
+
+| Area | What the skill applies |
+|---|---|
+| Standards | ISO/IEC/IEEE 29119 test design and documents; IEC 61508, ISO 26262, IEC 62304, DO-178C integrity levels and coverage (statement, branch, MC/DC); IEC 60730-1 Class B self-tests; MISRA C / CERT C |
+| Unit tests on the PC | Logic separated from hardware, fakes for I/O, time and storage, Unity / Ceedling / CMake, pytest for MicroPython, state machine tables, timer wrap-around, CRC check values, sanitizers, gcov coverage |
+| Board and HIL tests | Unity on the MCU over UART, plain-text test commands, a hardware-in-the-loop rig with relays, 4-20 mA source and programmable supply, a ready pytest + pyserial template |
+| Fault and long-run tests | Fault injection table, brown-out and power-cut during flash write, watchdog and boot-loop, communication loss, OTA failures, 72-hour soak with memory and stack logging |
+| Production | Factory test sequence with records per serial number, technician checklists |
+| CI and documents | Compiler warnings, cppcheck, stack and size limits, GitHub Actions template, test plan / test case / report / bug templates, flaky tests, release gate |
+
+Two small Python scripts (no extra packages):
+
+```text
+python scripts/unity_report.py serial_log.txt --junit report.xml       # pass/fail summary, board resets
+python scripts/trace_matrix.py --req docs/requirements.md --tests test/ hil/ --strict
+```
+
+---
+
 ## Installation
 
 All skills use the standard `SKILL.md` folder format for AI coding agents. Copy the skill
@@ -224,6 +259,7 @@ git clone https://github.com/arunranga247/Embedded_skill.git
 $skills = "$env:USERPROFILE\.agents\skills"     # change if your tool uses another folder
 New-Item -ItemType Directory -Force $skills | Out-Null
 Copy-Item -Recurse Embedded_skill\easy-embedded-code $skills
+Copy-Item -Recurse Embedded_skill\easy-firmware-testing $skills
 Copy-Item -Recurse Embedded_skill\easy-schematic-design $skills
 Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
 ```
@@ -234,7 +270,7 @@ Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
 git clone https://github.com/arunranga247/Embedded_skill.git
 SKILLS=~/.agents/skills                          # change if your tool uses another folder
 mkdir -p "$SKILLS"
-cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design "$SKILLS/"
+cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-firmware-testing Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design "$SKILLS/"
 ```
 
 **One project only:** copy the folders into the project's own skills folder instead.
@@ -244,7 +280,7 @@ at the top of the zip) and upload it in the app's skills settings.
 
 ## Try it
 
-The skills turn on by themselves for firmware, schematic and board work. Some prompts to try:
+The skills turn on by themselves for firmware, testing, schematic and board work. Some prompts to try:
 
 > Write ESP32 code that reads a 4-20 mA pressure sensor and a fire alarm dry contact, and blinks an error code on the LED. My technician must be able to change the limits.
 
@@ -258,6 +294,12 @@ The skills turn on by themselves for firmware, schematic and board work. Some pr
 
 > MicroPython on a Raspberry Pi Pico: count pulses from a water flow meter and show litres per minute. Keep it simple for my team.
 
+> Write unit tests for my pump controller state machine and make them run on my PC without the board.
+
+> Set up a Python test rig that switches the fire input with a USB relay board and checks the pump relay over the serial port.
+
+> Which requirements have no test yet? Make the traceability matrix and a test report for release 1.4.
+
 > Design the input circuit for a 24 V dry contact from a fire panel, 50 m cable, into a 3.3 V microcontroller. Show the calculations.
 
 > Review my schematic PDF against the standards and list what to fix before layout.
@@ -270,7 +312,7 @@ The skills turn on by themselves for firmware, schematic and board work. Some pr
 
 > My new board pulls 500 mA and gets hot as soon as I power it. Help me find the fault.
 
-You can also ask for a skill by name: *"Use the easy-schematic-design skill."*
+You can also ask for a skill by name: *"Use the easy-firmware-testing skill."*
 
 ## Works well with
 
@@ -296,6 +338,21 @@ easy-embedded-code/
     │                         commit messages, branches, pull request checklist
     └── python.md             MicroPython, CircuitPython and embedded Linux Python:
                               layout, settings, timing, IRQs, asyncio, deploy, tests
+
+easy-firmware-testing/
+├── SKILL.md                  10-step testing workflow, failed tests, final checklist
+├── references/
+│   ├── standards.md          29119, 61508, 26262, 62304, DO-178C, 60730 Class B, MISRA,
+│   │                         coverage levels, test design techniques, environmental / EMC
+│   ├── unit-testing.md       Testable design, fakes, Unity / CMake / Ceedling, state machines,
+│   │                         time wrap, ISR code, CRC, parsers, coverage, pytest for MicroPython
+│   ├── target-and-hil.md     Unity on the MCU, test commands, HIL rig and pytest template,
+│   │                         fault injection, power, watchdog, OTA, soak, production test
+│   └── ci-and-reports.md     Warnings, static analysis, stack / size, CI template, requirement IDs,
+│                             test plan / case / report / bug templates, flaky tests, release gate
+└── scripts/
+    ├── unity_report.py       Unity output -> summary + JUnit XML, detects mid-run resets
+    └── trace_matrix.py       Requirements -> tests -> results matrix, untested requirements
 
 easy-schematic-design/
 ├── SKILL.md                  10-step schematic workflow, problem solving, final checklist
