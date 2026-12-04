@@ -1,31 +1,33 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware and PCBs anyone can read, change and fix" width="100%">
+  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, schematics and PCBs anyone can read, change and fix" width="100%">
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Agent-Skills-d97757?style=for-the-badge" alt="Agent Skills">
   <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B%20%2F%20MicroPython-00599C?style=for-the-badge" alt="C / C++ / MicroPython">
   <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
+  <img src="https://img.shields.io/badge/Schematic-IEC%2060617%20%7C%20IEEE%20315-e0679b?style=for-the-badge" alt="Schematic: IEC 60617, IEEE 315">
   <img src="https://img.shields.io/badge/PCB-KiCad%20%7C%20IPC%20%7C%20Gerber%20X2-8a5cf6?style=for-the-badge" alt="PCB: KiCad, IPC standards, Gerber X2">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License">
 </p>
 
 <p align="center"><b>Firmware and boards outlive the people who made them.</b><br>
-These skills make AI-assisted embedded code and circuit boards that a technician, a beginner,
+These skills make AI-assisted embedded code, schematics and circuit boards that a technician, a beginner,
 or a new developer can read like a story, change safely, and fix with the help of drawings.</p>
 
 ---
 
-## Two skills
+## Three skills
 
 | Skill | Use it for |
 |---|---|
 | [**easy-embedded-code**](easy-embedded-code/SKILL.md) | Firmware in C, C++, Arduino and MicroPython: simple readable code, drawings, settings in one file, problem solving, git |
+| [**easy-schematic-design**](easy-schematic-design/SKILL.md) | Schematics to IEC / IEEE standards: standard symbols, designators and values, a calculation for every value, worst-case and derating checks, ERC and review |
 | [**easy-pcb-design**](easy-pcb-design/SKILL.md) | Circuit boards: schematic and layout to IPC / IEC standards, verified library parts, standard manufacturing files, review checklists and first power-up |
 
-Install one or both. Each works on its own; together they cover the whole device, from the
-board to the code that runs on it.
+Install any of them. Each works on its own; together they cover the whole device, from the
+schematic to the board to the code that runs on it.
 
 ---
 
@@ -141,6 +143,40 @@ Search for one tag and find every place of that kind, in any editor:
 
 ---
 
+## Schematic design skill
+
+**The schematic is the master document of a board.** Layout, parts list, firmware pin map and
+every future repair come from it. `easy-schematic-design` gives **right values, proved by
+calculation**, drawn so **anyone can follow them**.
+
+```mermaid
+flowchart LR
+    A[1. Requirements<br>+ interface table] --> B[2. Block diagram<br>+ sheet plan]
+    B --> C[3. Calculate<br>every value]
+    C --> D[4. Draw to<br>the standards]
+    D --> E[5. ERC + worst case<br>+ review]
+    E --> F[6. PDF, BOM,<br>layout notes]
+```
+
+| Area | What the skill applies |
+|---|---|
+| Symbols and designators | IEC 60617 or IEEE 315 symbols (one style per drawing), IEEE 315 / ASME Y14.44 designators (R, C, U, J, K, TP...), IEC 81346 for industrial panels |
+| Values | IEC 60062 codes (`4K7`, `2R2`, `100n`), IEC 60063 E-series standard values, SI units (IEC 60027) |
+| Drawing rules | IEC 61082-1 / IPC-2612: signals left to right, supplies up, ground down, junction dots, no four-way junctions, net naming, no hidden power pins, ISO 5457 sheets, ISO 7200 title blocks |
+| Calculations | LED, divider and ADC scaling, I2C pull-ups (UM10204), RC filters, transistor and MOSFET switches, relays, opto inputs, 4-20 mA with NAMUR NE 43 fault levels, crystal capacitors, regulators, fuses, TVS, RS-485 bias, USB-C |
+| Checks | ERC messages explained, derating tables, worst-case tables, full review checklist, common schematic mistakes |
+| Safety | Mains areas and isolation barriers marked with IEC 60417 symbols and ratings; separate earth, chassis and signal grounds |
+| Handover | PDF, BOM, firmware pin map, layout notes (net classes, placement, keep-outs), revisions and git |
+
+Two small Python scripts (no extra packages):
+
+```text
+python scripts/e_series.py --divider --vin 24 --vout 3.0     # resistor pair from standard values
+python scripts/check_schematic.py my_project/                 # designators, values, footprints, MPNs
+```
+
+---
+
 ## PCB design skill
 
 **A board is cheap to change on screen and expensive to change after it is made.**
@@ -177,7 +213,7 @@ python scripts/check_fab_outputs.py board_fab.zip    # missing layers, drill fil
 
 ## Installation
 
-Both skills use the standard `SKILL.md` folder format for AI coding agents. Copy the skill
+All skills use the standard `SKILL.md` folder format for AI coding agents. Copy the skill
 folders into the skills folder your tool reads. The commands below use `~/.agents/skills` as the
 example; change the folder if your tool's documentation names another.
 
@@ -188,6 +224,7 @@ git clone https://github.com/arunranga247/Embedded_skill.git
 $skills = "$env:USERPROFILE\.agents\skills"     # change if your tool uses another folder
 New-Item -ItemType Directory -Force $skills | Out-Null
 Copy-Item -Recurse Embedded_skill\easy-embedded-code $skills
+Copy-Item -Recurse Embedded_skill\easy-schematic-design $skills
 Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
 ```
 
@@ -197,7 +234,7 @@ Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
 git clone https://github.com/arunranga247/Embedded_skill.git
 SKILLS=~/.agents/skills                          # change if your tool uses another folder
 mkdir -p "$SKILLS"
-cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-pcb-design "$SKILLS/"
+cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design "$SKILLS/"
 ```
 
 **One project only:** copy the folders into the project's own skills folder instead.
@@ -207,7 +244,7 @@ at the top of the zip) and upload it in the app's skills settings.
 
 ## Try it
 
-The skills turn on by themselves for firmware and board work. Some prompts to try:
+The skills turn on by themselves for firmware, schematic and board work. Some prompts to try:
 
 > Write ESP32 code that reads a 4-20 mA pressure sensor and a fire alarm dry contact, and blinks an error code on the LED. My technician must be able to change the limits.
 
@@ -221,6 +258,10 @@ The skills turn on by themselves for firmware and board work. Some prompts to tr
 
 > MicroPython on a Raspberry Pi Pico: count pulses from a water flow meter and show litres per minute. Keep it simple for my team.
 
+> Design the input circuit for a 24 V dry contact from a fire panel, 50 m cable, into a 3.3 V microcontroller. Show the calculations.
+
+> Review my schematic PDF against the standards and list what to fix before layout.
+
 > Plan a KiCad board for a 24 V pump monitor: 4 opto inputs, 2 relays, two 4-20 mA inputs, isolated RS-485 and a 4G modem.
 
 > How wide should a 3 A relay trace be, and how far must 230 V copper stay from the 5 V side?
@@ -229,7 +270,7 @@ The skills turn on by themselves for firmware and board work. Some prompts to tr
 
 > My new board pulls 500 mA and gets hot as soon as I power it. Help me find the fault.
 
-You can also ask for a skill by name: *"Use the easy-pcb-design skill."*
+You can also ask for a skill by name: *"Use the easy-schematic-design skill."*
 
 ## Works well with
 
@@ -255,6 +296,20 @@ easy-embedded-code/
     │                         commit messages, branches, pull request checklist
     └── python.md             MicroPython, CircuitPython and embedded Linux Python:
                               layout, settings, timing, IRQs, asyncio, deploy, tests
+
+easy-schematic-design/
+├── SKILL.md                  10-step schematic workflow, problem solving, final checklist
+├── references/
+│   ├── standards.md          Symbols, designators, value codes, E-series, units, sheets,
+│   │                         title blocks, safety and earth symbols, where to get them
+│   ├── drawing-rules.md      Layout, wires, junctions, labels, net names, power symbols,
+│   │                         connectors, notes, safety areas, worked example
+│   ├── circuit-blocks.md     Formulas and worked examples for 20 common circuits
+│   └── review-and-erc.md     ERC, derating, worst case, review checklist, common mistakes,
+│                             outputs, layout handover, revisions and git
+└── scripts/
+    ├── e_series.py           Standard values, IEC 60062 codes, divider and LED resistors
+    └── check_schematic.py    Checks KiCad schematics before layout
 
 easy-pcb-design/
 ├── SKILL.md                  11-step board workflow, problem solving, final checklist
