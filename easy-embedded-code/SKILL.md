@@ -1,6 +1,6 @@
 ---
 name: easy-embedded-code
-description: Write, change, review or explain embedded firmware (C / C++ for STM32, ESP32, Arduino, AVR, PIC, RP2040, FreeRTOS or bare-metal) so it is simple, explained with drawings (block diagrams, pin maps, state machines, flowcharts in plain text), and easy to maintain by technicians and beginners, not only experts. Also makes the project easy for the next developer or AI assistant to find their way around later (project map, settings in one file, searchable markers). Use this skill whenever the user asks for microcontroller / firmware / embedded / IoT device / sensor / relay / Modbus / RS-485 / GPIO / PLC-like logic code, wants code "easy to understand", "easy to maintain", "simple", "for non-technical people", wants diagrams or documentation for firmware, hands over an existing firmware project to clean up, explain or document, reports a firmware or device problem to find and fix (resets, wrong readings, no Modbus reply, works on bench but not on site), or wants a firmware project arranged on git / GitHub (.gitignore, versions, releases, commit messages, keeping passwords out), even if they do not say "skill" or "readable".
+description: Write, change, review or explain embedded firmware (C / C++ for STM32, ESP32, Arduino, AVR, PIC, RP2040, FreeRTOS or bare-metal, and Python: MicroPython, CircuitPython, Raspberry Pi / embedded Linux) so it is simple, explained with drawings (block diagrams, pin maps, state machines, flowcharts in plain text), and easy to maintain by technicians and beginners, not only experts. Also makes the project easy for the next developer or AI assistant to find their way around later (project map, settings in one file, searchable markers). Use this skill whenever the user asks for microcontroller / firmware / embedded / MicroPython / CircuitPython / Raspberry Pi GPIO / IoT device / sensor / relay / Modbus / RS-485 / GPIO / PLC-like logic code, wants code "easy to understand", "easy to maintain", "simple", "for non-technical people", wants diagrams or documentation for firmware, hands over an existing firmware project to clean up, explain or document, reports a firmware or device problem to find and fix (resets, wrong readings, no Modbus reply, works on bench but not on site), or wants a firmware project arranged on git / GitHub (.gitignore, versions, releases, commit messages, keeping passwords out), even if they do not say "skill" or "readable".
 ---
 
 # Easy Embedded Code
@@ -42,8 +42,11 @@ then the simpler one.
 | Bug, reset, wrong reading, "does not work" | `references/debugging.md` |
 | Git, GitHub, versions, releases, secrets | `references/git.md` |
 | Reviewing someone's firmware | `references/expert-rules.md` section 15 |
+| MicroPython, CircuitPython, Python on Raspberry Pi / embedded Linux | `references/python.md` (same ideas, Python templates) |
 
-Read only what the task needs; each file has a contents list at the top.
+Read only what the task needs; each file has a contents list at the top. The examples in this
+file are in C; for Python projects apply the same rules using the Python versions in
+`references/python.md` (settings.py, pins.py, wrap-safe ticks, IRQ rules, deploy steps).
 
 ---
 

@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Agent-Skill-d97757?style=for-the-badge" alt="Agent Skill">
-  <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B-00599C?style=for-the-badge" alt="C / C++">
+  <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B%20%2F%20MicroPython-00599C?style=for-the-badge" alt="C / C++ / MicroPython">
   <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License">
@@ -66,6 +66,14 @@ The skill works on its own and carries what experienced firmware engineers do, e
 | Communication | Framing, CRC, timeouts, byte order, Modbus timing, MQTTS with offline buffering |
 | OTA & security | A/B slots with rollback, signed images, no secrets in code, locked debug port |
 | Testing & release | PC unit tests, fault tests, soak tests, factory test mode, release checklist |
+
+## Python on devices too
+
+Same rules for **MicroPython**, **CircuitPython** and **Python on Raspberry Pi / embedded Linux**:
+`settings.py` with safe-range checks at start-up, `pins.py`, one module per real thing,
+wrap-safe `ticks_diff` timers, tiny interrupt handlers (`micropython.schedule`), `asyncio` jobs,
+watchdog and reset-reason logging, safe-boot, few flash writes, `secrets.py` kept out of git,
+`mpremote` deploy steps, PC tests with `pytest`, and `systemd` services on Linux.
 
 ## Finding and solving problems
 
@@ -160,6 +168,8 @@ The skill turns on by itself for firmware work. Some prompts to try:
 
 > Put my STM32CubeIDE project on GitHub properly. There is a WiFi password in main.c.
 
+> MicroPython on a Raspberry Pi Pico: count pulses from a water flow meter and show litres per minute. Keep it simple for my team.
+
 You can also ask for it by name: *"Use the easy-embedded-code skill."*
 
 ## Works well with
@@ -182,8 +192,10 @@ easy-embedded-code/
     │                         memory, low power, OTA/security, testing, production, review
     ├── debugging.md          7-step problem solving, common faults table, git bisect,
     │                         fix report, troubleshooting template
-    └── git.md                .gitignore / .gitattributes, secrets, versions, releases,
-                              commit messages, branches, pull request checklist
+    ├── git.md                .gitignore / .gitattributes, secrets, versions, releases,
+    │                         commit messages, branches, pull request checklist
+    └── python.md             MicroPython, CircuitPython and embedded Linux Python:
+                              layout, settings, timing, IRQs, asyncio, deploy, tests
 ```
 
 ## Contributing

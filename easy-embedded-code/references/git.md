@@ -90,6 +90,16 @@ settings/
 # ---- MPLAB X ----
 nbproject/private/
 dist/
+
+# ---- Python / MicroPython / CircuitPython ----
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+secrets.py
+settings.toml
+# .mpy files are built from .py with mpy-cross; rebuild them instead of committing
+*.mpy
 ```
 
 Note: for ESP-IDF, commit `sdkconfig.defaults` (the chosen settings) and ignore the generated
