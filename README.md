@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, testing, comms, security, schematics and PCBs anyone can read, change and fix" width="100%">
+  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, testing, comms, security, low power, schematics and PCBs anyone can read, change and fix" width="100%">
 </p>
 
 <p align="center">
@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/Testing-Unity%20%7C%20pytest%20%7C%20HIL-2ea44f?style=for-the-badge" alt="Testing: Unity, pytest, HIL">
   <img src="https://img.shields.io/badge/Comms-Modbus%20%7C%20RS--485%20%7C%20CAN%20%7C%20MQTT-f08c00?style=for-the-badge" alt="Comms: Modbus, RS-485, CAN, MQTT">
   <img src="https://img.shields.io/badge/Security-IEC%2062443%20%7C%20EN%20303%20645%20%7C%20CRA-c0392b?style=for-the-badge" alt="Security: IEC 62443, ETSI EN 303 645, CRA">
+  <img src="https://img.shields.io/badge/Low%20power-uA%20budget%20%7C%20battery%20life-8e44ad?style=for-the-badge" alt="Low power: microamp budget, battery life">
   <img src="https://img.shields.io/badge/Schematic-IEC%2060617%20%7C%20IEEE%20315-e0679b?style=for-the-badge" alt="Schematic: IEC 60617, IEEE 315">
   <img src="https://img.shields.io/badge/PCB-KiCad%20%7C%20IPC%20%7C%20Gerber%20X2-8a5cf6?style=for-the-badge" alt="PCB: KiCad, IPC standards, Gerber X2">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
@@ -16,25 +17,26 @@
 </p>
 
 <p align="center"><b>Firmware and boards outlive the people who made them.</b><br>
-These skills make AI-assisted embedded code, tests, field communication, device security, schematics and circuit boards that a technician, a beginner,
+These skills make AI-assisted embedded code, tests, field communication, device security, battery life, schematics and circuit boards that a technician, a beginner,
 or a new developer can read like a story, change safely, and fix with the help of drawings.</p>
 
 ---
 
-## Six skills
+## Seven skills
 
 | Skill | Use it for |
 |---|---|
 | [**easy-embedded-code**](easy-embedded-code/SKILL.md) | Firmware in C, C++, Arduino and MicroPython: simple readable code, drawings, settings in one file, problem solving, git |
 | [**easy-industrial-comms**](easy-industrial-comms/SKILL.md) | Field communication to the standards: TIA-485 wiring, Modbus RTU / TCP per the Modbus specifications, CAN / CANopen, MQTT and OPC UA uplink, register maps, commissioning and fault-finding |
 | [**easy-device-security**](easy-device-security/SKILL.md) | Security for connected devices: ETSI EN 303 645, IEC 62443-4-1/4-2, EU Cyber Resilience Act, RED / EN 18031; secure boot, signed updates, unique credentials, TLS, debug lock, SBOM, vulnerability handling |
+| [**easy-low-power-design**](easy-low-power-design/SKILL.md) | Battery-powered and energy-saving design: energy budget first, nano-amp power tree, deep sleep and wake sources, radio duty cycle, current measurement and battery-life validation; EU standby limits (2023/826, IEC 62301), IEC 62133-2 / IEC 60086 / UN 38.3, EU Battery Regulation, ETSI EN 300 220 |
 | [**easy-firmware-testing**](easy-firmware-testing/SKILL.md) | Firmware tests to ISO/IEC/IEEE 29119 and safety standards: unit tests on the PC, tests on the board and hardware-in-the-loop, fault and soak tests, coverage, CI, traceability and reports |
 | [**easy-schematic-design**](easy-schematic-design/SKILL.md) | Schematics to IEC / IEEE standards: standard symbols, designators and values, a calculation for every value, worst-case and derating checks, ERC and review |
 | [**easy-pcb-design**](easy-pcb-design/SKILL.md) | Circuit boards: schematic and layout to IPC / IEC standards, verified library parts, standard manufacturing files, review checklists and first power-up |
 
 Install any of them. Each works on its own; together they cover the whole device, from the
 schematic to the board to the code that runs on it, how it talks to the field, how it stays
-secure, and the tests that prove it works.
+secure, how long its battery lasts, and the tests that prove it works.
 
 ---
 
@@ -311,6 +313,38 @@ python scripts/security_scan.py my_firmware/ --exclude Drivers    # keys, passwo
 
 ---
 
+## Low power design skill
+
+**A battery product lives or dies on one number: the average current.** Most of it is lost where
+nobody looked: a pull-up held low, a regulator eating 50 uA doing nothing, a sensor never told to
+sleep, a debugger left connected while measuring. `easy-low-power-design` plans the energy on
+paper first, measures it on the bench second, and keeps alarms and safety functions working to
+the last drop of the battery.
+
+```mermaid
+flowchart LR
+    A[Requirements: life, battery, latency] --> B[Energy budget]
+    B --> C[Power tree, low-Iq parts]
+    C --> D[Firmware that sleeps]
+    D --> E[Radio duty cycle]
+    E --> F[Measure the floor]
+    F --> G[Validate: hot, cold, end of life]
+```
+
+| Area | What the skill applies |
+|---|---|
+| Standards and rules | EU ecodesign standby limits (Regulation (EU) 2023/826) measured per IEC 62301, IEC 60086 / IEC 62133-2 (IS 16046) / IEC 61960-3, UN 38.3, EU Battery Regulation 2023/1542, EEMBC ULPMark, ETSI EN 300 220 duty cycle, alarm battery rules (EN 14604, UL 217, EN 54-25) |
+| Hardware | Power tree with quiescent currents, nano-amp regulators, load switches, no resistor current in sleep, back-powering and leakage, battery choice, pulse loads and buffer capacitors, energy harvesting |
+| Firmware | Sleep modes for STM32, ESP32, nRF, EFR32, MSP430, AVR; power state machine; GPIO before sleep; tickless RTOS; BLE, LTE-M PSM / eDRX, LoRaWAN and Wi-Fi strategies; power settings in one file |
+| Measurement | Power analyzer setup, divide-and-conquer for a high sleep current, culprit table, hot / cold / end-of-life / brown-out tests, power report |
+
+```text
+python scripts/battery_life.py docs/power/profile.txt --battery ER14505 --target-years 10 --vmin 2.8
+python scripts/current_log.py capture.csv --capacity 2600     # sleep floor, wake events, charge per event
+```
+
+---
+
 ## Installation
 
 All skills use the standard `SKILL.md` folder format for AI coding agents. Copy the skill
@@ -329,6 +363,7 @@ Copy-Item -Recurse Embedded_skill\easy-schematic-design $skills
 Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
 Copy-Item -Recurse Embedded_skill\easy-industrial-comms $skills
 Copy-Item -Recurse Embedded_skill\easy-device-security $skills
+Copy-Item -Recurse Embedded_skill\easy-low-power-design $skills
 ```
 
 **macOS / Linux**
@@ -337,7 +372,7 @@ Copy-Item -Recurse Embedded_skill\easy-device-security $skills
 git clone https://github.com/arunranga247/Embedded_skill.git
 SKILLS=~/.agents/skills                          # change if your tool uses another folder
 mkdir -p "$SKILLS"
-cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-firmware-testing Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design Embedded_skill/easy-industrial-comms Embedded_skill/easy-device-security "$SKILLS/"
+cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-firmware-testing Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design Embedded_skill/easy-industrial-comms Embedded_skill/easy-device-security Embedded_skill/easy-low-power-design "$SKILLS/"
 ```
 
 **One project only:** copy the folders into the project's own skills folder instead.
@@ -347,7 +382,7 @@ at the top of the zip) and upload it in the app's skills settings.
 
 ## Try it
 
-The skills turn on by themselves for firmware, testing, comms, security, schematic and board work. Some prompts to try:
+The skills turn on by themselves for firmware, testing, comms, security, low power, schematic and board work. Some prompts to try:
 
 > Write ESP32 code that reads a 4-20 mA pressure sensor and a fire alarm dry contact, and blinks an error code on the LED. My technician must be able to change the limits.
 
@@ -367,6 +402,10 @@ The skills turn on by themselves for firmware, testing, comms, security, schemat
 
 > Make my ESP32 product meet ETSI EN 303 645: secure boot, signed OTA, no default passwords. Scan my code for secrets.
 
+> My sensor runs on a CR2032 and should last 3 years. It wakes every 10 s and sends BLE every minute. Will it make it?
+
+> The sleep current of my board is 180 uA instead of 3 uA. Here is the schematic and the power-analyzer CSV.
+
 > Write unit tests for my pump controller state machine and make them run on my PC without the board.
 
 > Set up a Python test rig that switches the fire input with a USB relay board and checks the pump relay over the serial port.
@@ -385,7 +424,7 @@ The skills turn on by themselves for firmware, testing, comms, security, schemat
 
 > My new board pulls 500 mA and gets hot as soon as I power it. Help me find the fault.
 
-You can also ask for a skill by name: *"Use the easy-device-security skill."*
+You can also ask for a skill by name: *"Use the easy-low-power-design skill."*
 
 ## Works well with
 
@@ -431,6 +470,17 @@ easy-device-security/
 │   └── process-and-compliance.md  Threat model, requirements, tests, SBOM, disclosure, CRA, release
 └── scripts/
     └── security_scan.py      Finds keys, hard-coded secrets, TLS off, weak crypto, unsafe C
+
+easy-low-power-design/
+├── SKILL.md                  8-step low-power workflow, battery fault-finding, final checklist
+├── references/
+│   ├── standards.md          Standby limits, battery standards and transport, radio sleep and duty cycle
+│   ├── hardware.md           Power tree, regulators, leakage, batteries, pulses, harvesting, checklist
+│   ├── firmware.md           Sleep modes per chip, state machine, code examples, tickless RTOS, radio
+│   └── measurement.md        Bench setup, finding the floor, culprit table, validation, power report
+└── scripts/
+    ├── battery_life.py       Budget, battery life, allowed current for a target, pulse / buffer capacitor
+    └── current_log.py        Analyses power-analyzer CSV: floor, wake events, charge, life
 
 easy-firmware-testing/
 ├── SKILL.md                  10-step testing workflow, failed tests, final checklist
