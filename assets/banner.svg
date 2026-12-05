@@ -35,7 +35,7 @@
   </g>
 
   <text x="270" y="135" font-size="56" font-weight="800" fill="#ffffff">Easy Embedded</text>
-  <text x="272" y="178" font-size="21" fill="#c9d8ea">Agent skills for firmware, testing, schematics and PCBs anyone can read, change and fix</text>
+  <text x="272" y="178" font-size="21" fill="#c9d8ea">Agent skills for firmware, testing, comms, security, schematics and PCBs</text>
 
   <g font-size="17" font-weight="600">
     <rect x="272" y="205" width="150" height="34" rx="17" fill="#3ddc97" fill-opacity="0.15" stroke="#3ddc97"/>

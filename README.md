@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, testing, schematics and PCBs anyone can read, change and fix" width="100%">
+  <img src="assets/banner.svg" alt="Easy Embedded - agent skills for firmware, testing, comms, security, schematics and PCBs anyone can read, change and fix" width="100%">
 </p>
 
 <p align="center">
@@ -7,6 +7,8 @@
   <img src="https://img.shields.io/badge/Language-C%20%2F%20C%2B%2B%20%2F%20MicroPython-00599C?style=for-the-badge" alt="C / C++ / MicroPython">
   <img src="https://img.shields.io/badge/MCU-STM32%20%7C%20ESP32%20%7C%20Arduino%20%7C%20AVR%20%7C%20RP2040-3ddc97?style=for-the-badge" alt="Supported MCUs">
   <img src="https://img.shields.io/badge/Testing-Unity%20%7C%20pytest%20%7C%20HIL-2ea44f?style=for-the-badge" alt="Testing: Unity, pytest, HIL">
+  <img src="https://img.shields.io/badge/Comms-Modbus%20%7C%20RS--485%20%7C%20CAN%20%7C%20MQTT-f08c00?style=for-the-badge" alt="Comms: Modbus, RS-485, CAN, MQTT">
+  <img src="https://img.shields.io/badge/Security-IEC%2062443%20%7C%20EN%20303%20645%20%7C%20CRA-c0392b?style=for-the-badge" alt="Security: IEC 62443, ETSI EN 303 645, CRA">
   <img src="https://img.shields.io/badge/Schematic-IEC%2060617%20%7C%20IEEE%20315-e0679b?style=for-the-badge" alt="Schematic: IEC 60617, IEEE 315">
   <img src="https://img.shields.io/badge/PCB-KiCad%20%7C%20IPC%20%7C%20Gerber%20X2-8a5cf6?style=for-the-badge" alt="PCB: KiCad, IPC standards, Gerber X2">
   <img src="https://img.shields.io/badge/PRs-welcome-5ab0ff?style=for-the-badge" alt="PRs welcome">
@@ -14,22 +16,25 @@
 </p>
 
 <p align="center"><b>Firmware and boards outlive the people who made them.</b><br>
-These skills make AI-assisted embedded code, tests, schematics and circuit boards that a technician, a beginner,
+These skills make AI-assisted embedded code, tests, field communication, device security, schematics and circuit boards that a technician, a beginner,
 or a new developer can read like a story, change safely, and fix with the help of drawings.</p>
 
 ---
 
-## Four skills
+## Six skills
 
 | Skill | Use it for |
 |---|---|
 | [**easy-embedded-code**](easy-embedded-code/SKILL.md) | Firmware in C, C++, Arduino and MicroPython: simple readable code, drawings, settings in one file, problem solving, git |
+| [**easy-industrial-comms**](easy-industrial-comms/SKILL.md) | Field communication to the standards: TIA-485 wiring, Modbus RTU / TCP per the Modbus specifications, CAN / CANopen, MQTT and OPC UA uplink, register maps, commissioning and fault-finding |
+| [**easy-device-security**](easy-device-security/SKILL.md) | Security for connected devices: ETSI EN 303 645, IEC 62443-4-1/4-2, EU Cyber Resilience Act, RED / EN 18031; secure boot, signed updates, unique credentials, TLS, debug lock, SBOM, vulnerability handling |
 | [**easy-firmware-testing**](easy-firmware-testing/SKILL.md) | Firmware tests to ISO/IEC/IEEE 29119 and safety standards: unit tests on the PC, tests on the board and hardware-in-the-loop, fault and soak tests, coverage, CI, traceability and reports |
 | [**easy-schematic-design**](easy-schematic-design/SKILL.md) | Schematics to IEC / IEEE standards: standard symbols, designators and values, a calculation for every value, worst-case and derating checks, ERC and review |
 | [**easy-pcb-design**](easy-pcb-design/SKILL.md) | Circuit boards: schematic and layout to IPC / IEC standards, verified library parts, standard manufacturing files, review checklists and first power-up |
 
 Install any of them. Each works on its own; together they cover the whole device, from the
-schematic to the board to the code that runs on it, and the tests that prove it works.
+schematic to the board to the code that runs on it, how it talks to the field, how it stays
+secure, and the tests that prove it works.
 
 ---
 
@@ -246,6 +251,66 @@ python scripts/trace_matrix.py --req docs/requirements.md --tests test/ hil/ --s
 
 ---
 
+## Industrial comms skill
+
+**Field buses fail in boring ways**: A and B swapped, a terminator missing, parity different on one
+device, a register off by one. `easy-industrial-comms` gets them right first time by following the
+standards, and gives technicians a way to find faults on site.
+
+```mermaid
+flowchart LR
+    A[Interface sheet] --> B[Wiring to TIA-485 / ISO 11898]
+    B --> C[Register map]
+    C --> D[Firmware to the Modbus spec]
+    D --> E[Comm-loss safe state]
+    E --> F[Test and commission]
+```
+
+| Area | What the skill applies |
+|---|---|
+| Standards | TIA/EIA-485-A, Modbus Application Protocol V1.1b3, Modbus over Serial Line V1.02, Modbus TCP, ISO 11898 CAN / CAN FD, CiA 301 CANopen, MQTT 3.1.1 / 5.0, Sparkplug, OPC UA (IEC 62541) |
+| Wiring | Daisy chain, termination at both ends, fail-safe bias, unit loads, common wire, shield and isolation, surge protection |
+| Firmware | Frame end by t3.5 / idle line, CRC-16/MODBUS, function limits and exception codes in the specification's order, driver-enable timing, master polling with timeouts and retries, communication watchdog |
+| Documents | Interface sheet per link, register map as the single source of truth (wire address and PLC number, scaling, word order) |
+| On site | Multimeter checks (60 ohm, idle voltage), commissioning checklist, fault-finding order, symptom table, fault report |
+
+```text
+python scripts/modbus_tool.py --decode "01 03 00 00 00 0A C5 CD"     # check a captured frame
+python scripts/rs485_calc.py --devices 12 --vcc 5 --bias 680 --baud 19200 --length 800
+```
+
+---
+
+## Device security skill
+
+**A connected device is a small computer on someone else's network for ten years.**
+`easy-device-security` closes the usual holes first (default passwords, unsigned updates, open
+debug ports, secrets in firmware, unchecked certificates), then maps everything to the standards
+customers and laws ask for, while making sure **safety functions never depend on security checks**.
+
+```mermaid
+flowchart LR
+    A[Which standards apply] --> B[Threat model]
+    B --> C[Security requirements]
+    C --> D[Secure boot and signed updates]
+    D --> E[Credentials, TLS, debug lock]
+    E --> F[Scan and test]
+    F --> G[SBOM, disclosure, release]
+```
+
+| Area | What the skill applies |
+|---|---|
+| Standards and laws | ETSI EN 303 645, IEC 62443-4-1 / 4-2, EU Cyber Resilience Act, RED delegated act + EN 18031, NIST IR 8259A and SP 800-193, IETF SUIT, ISO/IEC 29147 / 30111, SPDX / CycloneDX, OWASP IoT; Indian TEC code of practice, CERT-In, DPDP Act |
+| Boot and updates | Chain of trust, signed images (ECDSA P-256 / Ed25519), A/B update with rollback, anti-rollback counters, key management plan, per-chip notes (ESP32, STM32, nRF, NXP, RP2350) |
+| Hardening | Unique per-device credentials, factory provisioning, TLS with certificate validation and CA pinning, secret storage, interface list, secure coding, security logging |
+| Process | STRIDE threat model, mapped security requirements, security tests, SBOM, vulnerability disclosure, CRA duties, release checklist |
+
+```text
+python scripts/security_scan.py my_firmware/ --exclude Drivers    # keys, passwords, TLS off, weak crypto
+```
+
+---
+
 ## Installation
 
 All skills use the standard `SKILL.md` folder format for AI coding agents. Copy the skill
@@ -262,6 +327,8 @@ Copy-Item -Recurse Embedded_skill\easy-embedded-code $skills
 Copy-Item -Recurse Embedded_skill\easy-firmware-testing $skills
 Copy-Item -Recurse Embedded_skill\easy-schematic-design $skills
 Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
+Copy-Item -Recurse Embedded_skill\easy-industrial-comms $skills
+Copy-Item -Recurse Embedded_skill\easy-device-security $skills
 ```
 
 **macOS / Linux**
@@ -270,7 +337,7 @@ Copy-Item -Recurse Embedded_skill\easy-pcb-design $skills
 git clone https://github.com/arunranga247/Embedded_skill.git
 SKILLS=~/.agents/skills                          # change if your tool uses another folder
 mkdir -p "$SKILLS"
-cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-firmware-testing Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design "$SKILLS/"
+cp -r Embedded_skill/easy-embedded-code Embedded_skill/easy-firmware-testing Embedded_skill/easy-schematic-design Embedded_skill/easy-pcb-design Embedded_skill/easy-industrial-comms Embedded_skill/easy-device-security "$SKILLS/"
 ```
 
 **One project only:** copy the folders into the project's own skills folder instead.
@@ -280,7 +347,7 @@ at the top of the zip) and upload it in the app's skills settings.
 
 ## Try it
 
-The skills turn on by themselves for firmware, testing, schematic and board work. Some prompts to try:
+The skills turn on by themselves for firmware, testing, comms, security, schematic and board work. Some prompts to try:
 
 > Write ESP32 code that reads a 4-20 mA pressure sensor and a fire alarm dry contact, and blinks an error code on the LED. My technician must be able to change the limits.
 
@@ -293,6 +360,12 @@ The skills turn on by themselves for firmware, testing, schematic and board work
 > Put my STM32CubeIDE project on GitHub properly. There is a WiFi password in main.c.
 
 > MicroPython on a Raspberry Pi Pico: count pulses from a water flow meter and show litres per minute. Keep it simple for my team.
+
+> Our PLC reads wrong values from register 40010 of my device and gets CRC errors now and then. Help me find why.
+
+> Write a Modbus RTU slave for my STM32 with a register map document for the PLC programmer.
+
+> Make my ESP32 product meet ETSI EN 303 645: secure boot, signed OTA, no default passwords. Scan my code for secrets.
 
 > Write unit tests for my pump controller state machine and make them run on my PC without the board.
 
@@ -312,7 +385,7 @@ The skills turn on by themselves for firmware, testing, schematic and board work
 
 > My new board pulls 500 mA and gets hot as soon as I power it. Help me find the fault.
 
-You can also ask for a skill by name: *"Use the easy-firmware-testing skill."*
+You can also ask for a skill by name: *"Use the easy-device-security skill."*
 
 ## Works well with
 
@@ -338,6 +411,26 @@ easy-embedded-code/
     │                         commit messages, branches, pull request checklist
     └── python.md             MicroPython, CircuitPython and embedded Linux Python:
                               layout, settings, timing, IRQs, asyncio, deploy, tests
+
+easy-industrial-comms/
+├── SKILL.md                  7-step link workflow, fault-finding, final checklist
+├── references/
+│   ├── standards.md          TIA-485, Modbus RTU / TCP limits and exceptions, CAN, MQTT, OPC UA
+│   ├── firmware.md           Receive / CRC / server / client / DE timing / register map / tests
+│   └── troubleshooting.md    Wiring, measurements, commissioning, symptom table, fault report
+└── scripts/
+    ├── modbus_tool.py        Build / decode Modbus RTU frames, exceptions, timing
+    └── rs485_calc.py         Unit loads, bias, length vs baud, stub length
+
+easy-device-security/
+├── SKILL.md                  8-step security workflow, final checklist
+├── references/
+│   ├── standards.md          EN 303 645, IEC 62443, CRA, RED / EN 18031, NIST, India; mapping table
+│   ├── secure-boot-and-update.md  Chain of trust, keys, secure boot per chip, A/B OTA, debug lock
+│   ├── hardening.md          Credentials, provisioning, TLS, secret storage, interfaces, coding
+│   └── process-and-compliance.md  Threat model, requirements, tests, SBOM, disclosure, CRA, release
+└── scripts/
+    └── security_scan.py      Finds keys, hard-coded secrets, TLS off, weak crypto, unsafe C
 
 easy-firmware-testing/
 ├── SKILL.md                  10-step testing workflow, failed tests, final checklist
